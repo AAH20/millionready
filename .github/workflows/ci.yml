@@ -18,4 +18,13 @@ jobs:
           python-version: "3.11"
       - run: python -m pip install --no-deps ./packages/cli
       - run: python -m unittest discover -s packages/cli/tests -v
+      - run: PYTHONPATH=packages/cli:packages/changeproof python -m unittest discover -s packages/changeproof/tests -v
       - run: python -m millionready scan examples/fragile_shop --fail-on none
+      - name: Prove ChangeProof detects the checkout regression
+        run: |
+          set +e
+          PYTHONPATH=packages/cli:packages/changeproof python -m millionready_changeproof compare \
+            examples/checkout-change/base examples/checkout-change/head \
+            --contract examples/checkout-change/changeproof.json
+          code=$?
+          test "$code" -eq 1

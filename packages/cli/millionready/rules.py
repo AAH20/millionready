@@ -132,7 +132,10 @@ def retry_safety(facts: RepositoryFacts, _: Objective) -> Finding:
         r"for\s+\w*(attempt|try)\w*\s+in\s+range\(\s*[2-9]|"
         r"sleep\(\s*2\s*\*\*",
     )
-    idempotency = _matches(facts, r"\b(idempoten|dedup|request[_-]?id|operation[_-]?id)\b")
+    idempotency = _matches(
+        facts,
+        r"\b(idempoten\w*|dedup\w*|request[_-]?id|operation[_-]?id)\b",
+    )
     present = not retries or bool(idempotency)
     return _finding(
         rule_id="MR-STATE-001",

@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "millionready-changeproof"
+version = "0.1.0"
+description = "Executable production-invariant proofs for pull requests"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Ahmed Hassan" }]
+dependencies = ["millionready>=0.1.0"]
+
+[project.scripts]
+changeproof = "millionready_changeproof.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["millionready_changeproof*"]

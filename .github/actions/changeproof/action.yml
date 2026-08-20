@@ -1,0 +1,33 @@
+name: MillionReady ChangeProof
+description: Block pull requests disproved by executable production invariants
+inputs:
+  base-ref:
+    description: Git ref for the merge base
+    required: true
+  head-ref:
+    description: Git ref for the proposed revision
+    required: false
+    default: HEAD
+  contract:
+    description: Proof contract JSON file
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+    - name: Install MillionReady and ChangeProof
+      shell: bash
+      run: |
+        python -m pip install "${{ github.action_path }}/../../../packages/cli"
+        python -m pip install "${{ github.action_path }}/../../../packages/changeproof"
+    - name: Execute change proofs
+      shell: bash
+      run: >-
+        changeproof git
+        --repository .
+        --base-ref "${{ inputs.base-ref }}"
+        --head-ref "${{ inputs.head-ref }}"
+        --contract "${{ inputs.contract }}"
+        --github-summary

@@ -99,6 +99,7 @@ conversation before the first result.
 
 ```text
 packages/cli/       deterministic scanner, report engine, and tests
+packages/changeproof/ executable base-versus-head production proofs
 examples/           reproducible failure fixtures and future proof labs
 .github/workflows/  product CI and dogfooding
 action.yml          zero-configuration GitHub distribution surface
@@ -106,6 +107,38 @@ action.yml          zero-configuration GitHub distribution surface
 
 Runtime adapters, experiment runners, and hosted control-plane components can
 evolve as separate packages without coupling the open CLI to a hosted service.
+
+## ChangeProof
+
+ChangeProof runs the same executable production-invariant contract against a
+base revision and a proposed revision. Static warnings provide context, but
+only a base-pass/head-fail experiment blocks the merge.
+
+```bash
+PYTHONPATH=packages/cli:packages/changeproof python3 -m millionready_changeproof compare \
+  examples/checkout-change/base \
+  examples/checkout-change/head \
+  --contract examples/checkout-change/changeproof.json
+```
+
+The included checkout proof simulates a payment provider committing a charge
+and losing the response. The base revision reuses one idempotency key and
+passes; the proposed revision changes identity on retry, creates two charges,
+and is blocked with the exact counterexample.
+
+Repositories can consume the composite Action from:
+
+```yaml
+- uses: AAH20/millionready/.github/actions/changeproof@main
+  with:
+    base-ref: ${{ github.event.pull_request.base.sha }}
+    head-ref: ${{ github.event.pull_request.head.sha }}
+    contract: changeproof.json
+```
+
+The caller must check out full Git history (`fetch-depth: 0`) before invoking
+the Action. ChangeProof extracts both refs into temporary, read-only-by-convention
+snapshots and never runs a proof from the mutable working tree.
 
 ## Scope
 

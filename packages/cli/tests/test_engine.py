@@ -49,6 +49,25 @@ def charge():
             statuses = {finding.rule_id: finding.status for finding in report.findings}
             self.assertEqual(statuses["MR-STATE-001"], "fail")
 
+    def test_full_idempotency_identifier_satisfies_retry_safety(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "checkout.py").write_text(
+                """
+def charge(gateway, order_id):
+    idempotency_key = f"checkout:{order_id}"
+    for attempt in range(3):
+        try:
+            return gateway.capture(idempotency_key)
+        except ConnectionError:
+            pass
+""",
+                encoding="utf-8",
+            )
+            report = analyze(root)
+            statuses = {finding.rule_id: finding.status for finding in report.findings}
+            self.assertEqual(statuses["MR-STATE-001"], "pass")
+
     def test_dependency_manifest_participates_in_database_detection(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

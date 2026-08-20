@@ -1,0 +1,12 @@
+{
+  "proofs": [
+    {
+      "proof_id": "CP-PAYMENT-001",
+      "title": "Lost payment response remains exactly-once",
+      "invariant": "MR-STATE-001",
+      "command": ["python3", "proof_lost_response.py"],
+      "timeout_seconds": 5,
+      "why_it_matters": "A provider may commit a charge before its response is lost. Retrying must preserve one logical operation identity."
+    }
+  ]
+}
