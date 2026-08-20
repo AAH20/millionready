@@ -3,6 +3,7 @@ __pycache__/
 *.egg-info/
 .millionready/
 .changeproof/
+.invariant-demo/
 .venv/
 build/
 dist/

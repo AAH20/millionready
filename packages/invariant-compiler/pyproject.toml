@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "millionready-invariant-compiler"
+version = "0.1.0"
+description = "Compile OpenTelemetry behavior into executable production invariants"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Ahmed Hassan" }]
+
+[project.scripts]
+invariant-compiler = "millionready_invariant_compiler.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["millionready_invariant_compiler*"]

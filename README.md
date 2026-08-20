@@ -100,6 +100,7 @@ conversation before the first result.
 ```text
 packages/cli/       deterministic scanner, report engine, and tests
 packages/changeproof/ executable base-versus-head production proofs
+packages/invariant-compiler/ OTLP behavior mining and deterministic verification
 examples/           reproducible failure fixtures and future proof labs
 .github/workflows/  product CI and dogfooding
 action.yml          zero-configuration GitHub distribution surface
@@ -139,6 +140,36 @@ Repositories can consume the composite Action from:
 The caller must check out full Git history (`fetch-depth: 0`) before invoking
 the Action. ChangeProof extracts both refs into temporary, read-only-by-convention
 snapshots and never runs a proof from the mutable working tree.
+
+## Invariant Compiler
+
+The Invariant Compiler turns successful OTLP traces into a reviewable production
+constitution. It proposes service topology, exact side-effect cardinality,
+happens-before ordering, and latency budgets. Learned behavior is never enforced
+automatically: an engineer must explicitly accept each proposed invariant before
+verification can pass.
+
+```bash
+make invariant-demo
+```
+
+The demo learns from six healthy distributed checkout operations, accepts the
+generated constitution, verifies the healthy population, and catches duplicate
+payments, a missing order write, an ordering regression, and tail-latency growth.
+It then compiles that constitution into a ChangeProof contract and proves the
+same base-pass/head-fail regression at the merge boundary.
+
+Use an accepted constitution in another repository with the composite Action:
+
+```yaml
+- uses: AAH20/millionready/.github/actions/invariant-compiler@main
+  with:
+    constitution: production/constitution.accepted.json
+    traces: evidence/candidate-traces.json
+```
+
+Only normalized invariants and counterexamples need to leave the telemetry
+boundary. Raw traces can remain in the customer's existing collector and CI.
 
 ## Scope
 
