@@ -1,0 +1,8 @@
+{
+  "requests_per_day": 1000000,
+  "availability_percent": 99.95,
+  "p99_latency_ms": 300,
+  "maximum_monthly_cost_usd": 12000,
+  "recovery_time_minutes": 30,
+  "recovery_point_minutes": 5
+}

@@ -1,0 +1,17 @@
+name: MillionReady
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  production-proof:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: AAH20/millionready@v1
+        with:
+          fail-on: critical

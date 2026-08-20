@@ -1,0 +1,33 @@
+name: MillionReady Production Proof
+description: Generate an evidence-backed production-readiness report for a repository
+author: Ahmed Hassan
+branding:
+  icon: activity
+  color: blue
+inputs:
+  path:
+    description: Repository path to analyze
+    required: false
+    default: .
+  fail-on:
+    description: Minimum failing severity that fails the job
+    required: false
+    default: critical
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+    - name: Install MillionReady
+      shell: bash
+      run: python -m pip install "${{ github.action_path }}/packages/cli"
+    - name: Generate production proof
+      shell: bash
+      run: millionready scan "${{ inputs.path }}" --fail-on "${{ inputs.fail-on }}" --github-summary
+    - name: Upload production proof
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: millionready-production-proof
+        path: ${{ inputs.path }}/.millionready/
