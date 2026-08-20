@@ -52,7 +52,7 @@ composite action:
 
 ```yaml
 steps:
-  - uses: actions/checkout@v4
+  - uses: actions/checkout@v7
   - uses: AAH20/millionready@v1
     with:
       fail-on: critical
